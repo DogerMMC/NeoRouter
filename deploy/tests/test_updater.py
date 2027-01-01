@@ -70,6 +70,7 @@ class UpdaterTest(unittest.TestCase):
                 print(json.dumps({"content": cfg["pointer"]}))
                 sys.exit()
             if "/releases/tags/" in path:
+                assert path.endswith(f'/releases/tags/neorouter-{cfg["sha"]}')
                 print(json.dumps({"assets": [{"id": 42, "name": f'neorouter-{cfg["sha"]}.tar.gz'}]}))
                 sys.exit()
             if path.endswith("/releases/assets/42"):

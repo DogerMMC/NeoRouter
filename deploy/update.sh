@@ -138,8 +138,8 @@ if [[ -f "$failed" ]]; then
   fi
 fi
 
-release_json="$(gh_request application/vnd.github+json "$API_URL/repos/$REPO/releases/tags/$sha")"
 archive="neorouter-$sha.tar.gz"
+release_json="$(gh_request application/vnd.github+json "$API_URL/repos/$REPO/releases/tags/neorouter-$sha")"
 asset_id="$(python3 -c 'import json,sys; ids=[a["id"] for a in json.load(sys.stdin)["assets"] if a["name"]==sys.argv[1]]; assert len(ids)==1; print(ids[0])' "$archive" <<<"$release_json")"
 [[ "$asset_id" =~ ^[0-9]+$ ]] || { echo 'invalid Release asset id' >&2; exit 1; }
 work="$(mktemp -d)"

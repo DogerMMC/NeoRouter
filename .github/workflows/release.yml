@@ -70,23 +70,29 @@ jobs:
           test "$(git rev-parse origin/main)" = "$RELEASE_SHA"
           archive="neorouter-$RELEASE_SHA.tar.gz"
           manifest="neorouter-$RELEASE_SHA.sha256"
-          if gh release view "$RELEASE_SHA" >/dev/null 2>&1; then
+          tag="neorouter-$RELEASE_SHA"
+          if gh release view "$tag" >/dev/null 2>&1; then
             # A retried workflow uses the existing immutable release, not rebuilt bytes.
-            gh release download "$RELEASE_SHA" --pattern "$archive" --pattern "$manifest" --dir published
+            gh release download "$tag" --pattern "$archive" --pattern "$manifest" --dir published
           else
-            gh release create "$RELEASE_SHA" "artifact/$archive" "artifact/$manifest" \
+            gh release create "$tag" "artifact/$archive" "artifact/$manifest" \
               --target "$RELEASE_SHA" --title "NeoRouter $RELEASE_SHA" --notes "Source SHA: $RELEASE_SHA"
             mv artifact published
           fi
           (cd published && sha256sum --check --strict "$manifest")
       - name: Advance protected production pointer
+        if: ${{ vars.NEOROUTER_AUTO_PROMOTE == 'true' }}
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           archive="published/neorouter-$RELEASE_SHA.tar.gz"
           digest="$(sha256sum "$archive" | cut -d ' ' -f1)"
           # Do not silently create an unprotected branch or erase an existing release history.
+          test "$(gh api "repos/$GH_REPO/branches/main" --jq .protected)" = true
+          test "$(gh api "repos/$GH_REPO/branches/production" --jq .protected)" = true
           git fetch origin refs/heads/production:refs/remotes/origin/production
           git worktree add --detach "$RUNNER_TEMP/production-pointer" origin/production
           cd "$RUNNER_TEMP/production-pointer"
