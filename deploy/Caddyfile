@@ -1,0 +1,30 @@
+{
+    email {$NEOROUTER_TLS_EMAIL}
+    # Keep automatic HTTPS enabled in production. Set NEOROUTER_TLS_EMAIL on the host.
+}
+
+{$NEOROUTER_DOMAIN} {
+    encode zstd gzip
+
+    # The API is private to the host; Caddy is the only public listener.
+    handle /v1/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle /admin/api/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle /health/* {
+        respond 404
+    }
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+
+    handle {
+        root * {$NEOROUTER_FRONTEND_ROOT}
+        @index not path /assets/*
+        header @index Cache-Control "no-store"
+        try_files {path} /index.html
+        file_server
+    }
+}

@@ -1,0 +1,27 @@
+[Unit]
+Description=NeoRouter background worker
+After=network-online.target neorouter-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=neorouter
+Group=neorouter
+WorkingDirectory=/opt/neorouter/current/backend
+EnvironmentFile=/etc/neorouter/neorouter.env
+EnvironmentFile=/opt/neorouter/current/build.env
+ExecStart=/opt/neorouter/current/.venv/bin/python -m app.worker
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=45s
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/neorouter
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

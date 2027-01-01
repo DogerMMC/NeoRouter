@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.db
+*.db-*
+*.cred
+master.key
+backend/data/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+artifact/

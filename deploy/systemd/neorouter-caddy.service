@@ -1,0 +1,27 @@
+[Unit]
+Description=Caddy reverse proxy for NeoRouter
+After=network-online.target neorouter-api.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=caddy
+Group=caddy
+EnvironmentFile=/etc/neorouter/caddy.env
+Environment=XDG_DATA_HOME=/var/lib/neorouter-caddy
+Environment=XDG_CONFIG_HOME=/var/lib/neorouter-caddy
+StateDirectory=neorouter-caddy
+StateDirectoryMode=0750
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+ExecReload=/usr/bin/caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

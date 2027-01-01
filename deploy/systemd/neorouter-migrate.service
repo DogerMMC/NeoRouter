@@ -1,0 +1,18 @@
+[Unit]
+Description=NeoRouter offline bootstrap/migration
+
+[Service]
+Type=oneshot
+User=neorouter
+Group=neorouter
+WorkingDirectory=/opt/neorouter/migration/backend
+EnvironmentFile=/etc/neorouter/neorouter.env
+ExecStart=/opt/neorouter/migration/.venv/bin/python -m alembic upgrade head
+ExecStart=/opt/neorouter/migration/.venv/bin/python -m provision_smoke
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/neorouter
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077

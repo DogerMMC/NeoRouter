@@ -1,0 +1,25 @@
+[Unit]
+Description=NeoRouter FastAPI API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=neorouter
+Group=neorouter
+WorkingDirectory=/opt/neorouter/current/backend
+EnvironmentFile=/etc/neorouter/neorouter.env
+EnvironmentFile=/opt/neorouter/current/build.env
+ExecStart=/opt/neorouter/current/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/neorouter
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

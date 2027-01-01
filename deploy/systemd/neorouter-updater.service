@@ -1,0 +1,23 @@
+[Unit]
+Description=NeoRouter release updater
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=neorouter-updater
+Group=neorouter-updater
+EnvironmentFile=/etc/neorouter/updater.env
+ExecStart=/usr/bin/bash /opt/neorouter/deploy/update.sh
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/neorouter
+ReadOnlyPaths=/opt/neorouter/deploy
+StateDirectory=neorouter-updater
+StateDirectoryMode=0700
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TimeoutStartSec=10min
+
+[Install]
+WantedBy=multi-user.target

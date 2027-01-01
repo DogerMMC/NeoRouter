@@ -1,0 +1,12 @@
+[Unit]
+Description=Poll NeoRouter production release pointer
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+RandomizedDelaySec=20s
+Persistent=true
+Unit=neorouter-updater.service
+
+[Install]
+WantedBy=timers.target
